@@ -31,7 +31,12 @@ GRIN-Toolbox provides seven ready-to-use GUI modules, all launched from a common
 
 Supported regularization terms: `L1`, `L2`, `L2_1`, `Nuclear` (nuclear norm), `NuclearAW` (adaptively weighted nuclear norm), `Minus_Entropy`, `LogBarrier`, and `Nonneg` (non-negativity constraint).
 
-For new applications, the live script `App/UserDesign.mlx` shows how to define a custom regularized inverse problem (forward operator, regularization terms, and parameters) and solve it with the GRIN solver directly from MATLAB code.
+GRIN-Toolbox can be used in two ways:
+
+- **GUI**: point-and-click modules for routine processing (see [Installation](#installation) and [Quick Start](#quick-start)).
+- **MATLAB scripts**: every GUI module has an equivalent demo script in [`Demos/`](Demos), which shows the full processing pipeline in plain MATLAB code and can be adapted to your own data or embedded in your own programs (see [Using GRIN from MATLAB Scripts](#using-grin-from-matlab-scripts)).
+
+For new applications, `Demos/demo_UserDesigned_Problem.m` (or the live script `App/UserDesign.mlx`) shows how to define a custom regularized inverse problem (forward operator, regularization terms, and parameters) and solve it with the GRIN solver.
 
 ## Requirements
 
@@ -62,6 +67,35 @@ Home    % opens the GRIN-Toolbox home window
 3. Adjust the regularization parameter(s) (`Lambda`) and the maximum number of iterations (`Maxit`) under **Parameter Setting**.
 4. Click **Start** to run the reconstruction, then **Save** the result or use **Separate Plot** to export figures.
 
+## Using GRIN from MATLAB Scripts
+
+If you prefer code to the GUI, or want to process your own data in batch or call GRIN from your own programs, use the demo scripts in [`Demos/`](Demos). No installation is needed: download the repository, open a demo in MATLAB, and click **Run**. Each script adds the required GRIN folders to the MATLAB path, loads an example dataset from `Data/`, runs the reconstruction, and plots the result.
+
+| Demo script | GUI module | Example data | Regularization |
+|---|---|---|---|
+| [`demo_2D_DOSY.m`](Demos/demo_2D_DOSY.m) | 2D DOSY Processing | `DOSYDataTest.mat` | `NuclearAW` + `L1` + `Nonneg` |
+| [`demo_2D_Laplace_Sparse.m`](Demos/demo_2D_Laplace_Sparse.m) | 2D Laplace NMR Sparse Inversion (D–T2) | `ILTSpTest.mat` | `L1` + `Nonneg` |
+| [`demo_2D_Laplace_Smooth.m`](Demos/demo_2D_Laplace_Smooth.m) | 2D Laplace NMR Smooth Inversion (T2–T2) | `ILTSmTest.mat` | `L2` + `Nonneg` |
+| [`demo_CS_NUS_NMR.m`](Demos/demo_CS_NUS_NMR.m) | Compressed Sensing NUS NMR Reconstruction | `CSNUSTest1.mat` | `L1` |
+| [`demo_HankelLR_NUS_NMR.m`](Demos/demo_HankelLR_NUS_NMR.m) | Hankel Low-Rank NMR NUS Reconstruction | `HLRNUSTest.mat` | `Nuclear` (Hankel) |
+| [`demo_HankelLR_Denoise.m`](Demos/demo_HankelLR_Denoise.m) | Hankel Low-Rank NMR Spectra Denoise | `HLRDenoiseTest.mat` | `Nuclear` (Hankel) |
+| [`demo_CS_MRI.m`](Demos/demo_CS_MRI.m) | Compressed Sensing MRI Reconstruction | `CSMRITest.mat` | `L1` (wavelet) |
+| [`demo_UserDesigned_Problem.m`](Demos/demo_UserDesigned_Problem.m) | — (custom problem) | random example | `L1` + `Nonneg` |
+
+**To process your own data**, save it in a `.mat` file as a struct variable named `GRIN_In` with the same field names as the example dataset (the expected fields are documented in the comments of each demo), change the `load` line, and adjust the values in the *Parameter setting* section of the script.
+
+All demos call the same core solver, `GRIN_Sovler2`, through an input struct:
+
+```matlab
+GR_InPara.K       = K;                 % forward operator (matrix or operator object)
+GR_InPara.y       = y;                 % measured data
+GR_InPara.RegTerm = {'L1', 'Nonneg'};  % regularization terms R_i
+GR_InPara.A       = {1, 1};            % operators A_i inside each R_i (1 = identity)
+GR_InPara.lambda  = [0.01, 1];         % regularization weights lambda_i
+GR_InPara.maxit   = 1000;              % maximum number of iterations
+GR_Out = GRIN_Sovler2(GR_InPara);      % GR_Out.x is the solution
+```
+
 ## User Manual
 
 For detailed, step-by-step instructions with screenshots, please see the **[GRIN-Toolbox User Manual (PDF)](docs/GRIN-Toolbox_Manual.pdf)**. It covers:
@@ -82,6 +116,7 @@ For detailed, step-by-step instructions with screenshots, please see the **[GRIN
 ```
 GRIN/
 ├── App/              GUI modules (.mlapp) and the UserDesign.mlx example script
+├── Demos/            script (non-GUI) demos, one per GUI module, plus a user-designed problem
 ├── Solvers/          GRIN core solver
 ├── Regularizations/  regularization functions
 ├── Proxs/            proximal operators of the regularization functions
