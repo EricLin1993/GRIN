@@ -1,0 +1,9 @@
+# macOS
+.DS_Store
+
+# MATLAB autosave and temporary files
+*.asv
+*.m~
+
+# Windows
+Thumbs.db
